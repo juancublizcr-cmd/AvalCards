@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Ticket,
   Upload,
   Zap,
 } from "lucide-react";
@@ -710,12 +711,18 @@ function Checkout() {
             </Button>
             <Button
               variant="hero"
-              className="w-full h-auto py-3.5 px-4 whitespace-normal text-center text-sm sm:text-base font-bold cursor-pointer"
+              className="relative w-full h-auto py-4 px-5 whitespace-normal text-center text-base sm:text-lg font-black bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-black shadow-[0_0_25px_rgba(245,158,11,0.65)] hover:shadow-[0_0_35px_rgba(245,158,11,0.85)] animate-pulse hover:animate-none transition-all duration-700 hover:scale-[1.02] active:scale-[0.98] cursor-pointer rounded-2xl border-2 border-yellow-200/70"
+              style={{ animationDuration: "2.5s" }}
               onClick={() => {
-                void navigate({ to: "/validar" });
+                const tel = (form.telefono || "").replace(/\D/g, "");
+                void navigate({
+                  to: "/validar",
+                  search: tel ? { tel } : (form.email ? { email: form.email } : (undefined as any)),
+                });
               }}
             >
-              Ver mis Tokens y Comprobante
+              <Ticket className="size-5.5 shrink-0 text-black" />
+              <span>Ver mis Tokens y Comprobante</span>
             </Button>
             <Button
               variant="ghost"

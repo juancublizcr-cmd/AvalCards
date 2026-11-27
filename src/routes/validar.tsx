@@ -101,6 +101,26 @@ function Validar() {
     void fetchConfig().then((c) => {
       if (c) setConfig(c);
     });
+
+    // Auto-búsqueda si viene del checkout con ?tel= o ?email=
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const telParam = params.get("tel") || params.get("telefono") || params.get("phone");
+      const emailParam = params.get("email");
+      if (telParam) {
+        const clean = telParam.trim();
+        setModoBusqueda("telefono");
+        setTelefono(clean);
+        setBuscado(true);
+        void ejecutarBusqueda(clean);
+      } else if (emailParam) {
+        const clean = emailParam.trim();
+        setModoBusqueda("email");
+        setTelefono(clean);
+        setBuscado(true);
+        void ejecutarBusqueda(clean);
+      }
+    }
   }, []);
 
   const superMoneda = config.supertokenMoneda || ((config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 0) > 50000 ? "CRC" : "USD");
@@ -883,9 +903,6 @@ function Validar() {
         alCerrar={() => setModalHistoria(false)}
         datos={datosHistoria}
       />
-
-      {/* Consulta Pública Directa de Stickers */}
-      <ConsultaStickerSection />
 
       <Footer />
     </div>
