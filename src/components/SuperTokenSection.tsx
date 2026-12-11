@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { type Config } from "@/lib/admin-store";
 
 function formatNumber(n: number) {
-  return n.toLocaleString("es-CR");
+  return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
 export function SuperTokenSection({ config }: { config: Config }) {

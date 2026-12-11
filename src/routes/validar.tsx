@@ -126,9 +126,9 @@ function Validar() {
   const superMoneda = config.supertokenMoneda || ((config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 0) > 50000 ? "CRC" : "USD");
   const superSimbolo = superMoneda === "CRC" ? "₡" : "$";
   const superCodigo = superMoneda === "CRC" ? "CRC" : "USD";
-  const superPremio1 = (config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 10000).toLocaleString("es-CR");
-  const superPremio2 = (config.supertokenPremioSegundoUsd || 6000).toLocaleString("es-CR");
-  const superPremio3 = (config.supertokenPremioTerceroUsd || 3000).toLocaleString("es-CR");
+  const superPremio1 = Math.round(Number(config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 10000)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const superPremio2 = Math.round(Number(config.supertokenPremioSegundoUsd || 6000)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const superPremio3 = Math.round(Number(config.supertokenPremioTerceroUsd || 3000)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
   const ejecutarBusqueda = async (clean: string) => {
     if (!clean) return;
@@ -688,7 +688,7 @@ function Validar() {
                         </h2>
                         {o.supertoken && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-bold text-amber-500">
-                            <Crown className="size-3" /> SuperToken (Hasta +${(config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 10000).toLocaleString()} USD)
+                            <Crown className="size-3" /> SuperToken (Hasta +{superSimbolo}{superPremio1} {superCodigo})
                           </span>
                         )}
                       </div>

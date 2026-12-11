@@ -80,7 +80,8 @@ export async function descargarTiqueteImagen(orden: Orden, premioMayor = "1° Lu
     ctx.fillStyle = "#000000";
     ctx.font = "bold 26px sans-serif, Arial";
     ctx.textAlign = "center";
-    ctx.fillText(`👑 SUPERTOKEN ACTIVO · CALIFICA PARA +${simbolo}${finalPremio.toLocaleString()} ${codigo}`, width / 2, currentY + 4);
+    const premioFormateado = Math.round(Number(finalPremio) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    ctx.fillText(`👑 SUPERTOKEN ACTIVO · CALIFICA PARA +${simbolo}${premioFormateado} ${codigo}`, width / 2, currentY + 4);
     currentY += 85;
   }
 

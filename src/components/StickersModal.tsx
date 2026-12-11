@@ -38,6 +38,10 @@ import { toast } from "sonner";
 
 export type Paquete = { cantidad: number; precio: number; popular?: boolean; tag?: string };
 
+function formatNumber(n: number): string {
+  return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
 function generarNumeroDisponible(excluir: Set<string>): string {
   let intentos = 0;
   while (intentos < 5000) {
@@ -288,11 +292,11 @@ export function StickersModal({
                       Activar SuperToken
                     </span>
                     <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-amber-300 border border-amber-500/30 shrink-0">
-                      Hasta +{superSimbolo}{premioBono1.toLocaleString()} {superCodigo} CASH
+                      Hasta +{superSimbolo}{formatNumber(premioBono1)} {superCodigo} CASH
                     </span>
                   </div>
                   <p className="mt-1 text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
-                    Activa bonos en {superNombreMoneda}: <strong className="text-amber-300">+{superSimbolo}{premioBono1.toLocaleString()}</strong> (1° Lugar), <strong className="text-sky-300">+{superSimbolo}{premioBono2.toLocaleString()}</strong> (2° Lugar) y <strong className="text-yellow-300">+{superSimbolo}{premioBono3.toLocaleString()}</strong> (3° Lugar).
+                    Activa bonos en {superNombreMoneda}: <strong className="text-amber-300">+{superSimbolo}{formatNumber(premioBono1)}</strong> (1° Lugar), <strong className="text-sky-300">+{superSimbolo}{formatNumber(premioBono2)}</strong> (2° Lugar) y <strong className="text-yellow-300">+{superSimbolo}{formatNumber(premioBono3)}</strong> (3° Lugar).
                   </p>
                 </div>
               </div>
@@ -310,7 +314,7 @@ export function StickersModal({
                   />
                 </div>
                 <span className={`text-[10px] sm:text-[11px] font-bold ${supertoken ? "text-amber-400 font-mono" : "text-muted-foreground"}`}>
-                  {supertoken ? `+₡${extraSupertoken.toLocaleString("es-CR")}` : `+₡${costoSupertoken.toLocaleString("es-CR")}`}
+                  {supertoken ? `+₡${formatNumber(extraSupertoken)}` : `+₡${formatNumber(costoSupertoken)}`}
                 </span>
               </div>
             </div>

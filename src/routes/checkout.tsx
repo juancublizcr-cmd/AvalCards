@@ -176,7 +176,7 @@ function Checkout() {
   const superMoneda = config.supertokenMoneda || ((config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 0) > 50000 ? "CRC" : "USD");
   const superSimbolo = superMoneda === "CRC" ? "₡" : "$";
   const superCodigo = superMoneda === "CRC" ? "CRC" : "USD";
-  const superPremioMax = (config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 10000).toLocaleString("es-CR");
+  const superPremioMax = Math.round(Number(config.supertokenPremioPrimeroUsd || config.supertokenPremioUsd || 10000)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
   const telReferido = form.telefono.replace(/\D/g, "") || ordenCreadaId || "amigo";
   const enlaceReferido = `${typeof window !== "undefined" ? window.location.origin : "https://avalcommunity.cr"}/?ref=${telReferido}`;
