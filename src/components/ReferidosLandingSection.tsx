@@ -7,9 +7,10 @@ export function ReferidosLandingSection({ config }: { config: Config }) {
     return null;
   }
 
-  const premioPrimero = config.referidosPremioPrimero || config.referidosPremioSiGana || "₡4,000,000";
-  const premioSegundo = config.referidosPremioSegundo || "₡2,000,000";
-  const premioTercero = config.referidosPremioTercero || "₡1,000,000";
+  const limpiarComasCRC = (s: string) => s.replace(/₡(\d+(?:,\d{3})+)/g, (_m, n) => "₡" + n.replace(/,/g, " "));
+  const premioPrimero = limpiarComasCRC(config.referidosPremioPrimero || config.referidosPremioSiGana || "₡4 000 000");
+  const premioSegundo = limpiarComasCRC(config.referidosPremioSegundo || "₡2 000 000");
+  const premioTercero = limpiarComasCRC(config.referidosPremioTercero || "₡1 000 000");
   const darTokens = Boolean(config.referidosDarTokensBono);
   const cantTokensBono = config.referidosBonoTokens ?? 1;
 

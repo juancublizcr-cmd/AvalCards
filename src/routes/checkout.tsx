@@ -498,7 +498,7 @@ function Checkout() {
   const compartirWhatsApp = () => {
     const telLimpio = form.telefono.replace(/\D/g, "") || ordenCreadaId || "";
     const urlReferido = `${typeof window !== "undefined" ? window.location.origin : "https://avalcommunity.cr"}/?ref=${telLimpio}`;
-    const premioTxt = config.referidosPremioSiGana || "₡1,000,000";
+    const premioTxt = (config.referidosPremioSiGana || "₡1 000 000").replace(/₡(\d+(?:,\d{3})+)/g, (_m, n) => "₡" + n.replace(/,/g, " "));
     const texto = encodeURIComponent(
       `¡Estoy participando por los premios oficiales de alta gama en Aval Community CR! 🚗🏍️✨\n\nEntra con mi enlace exclusivo y asegura tus números oficiales:\n${urlReferido}\n\n¡Si pegas el premio mayor, yo también gano ${premioTxt} en efectivo por haberte recomendado!`
     );
@@ -656,10 +656,10 @@ function Checkout() {
               </div>
               <div className="min-w-0 flex-1">
                 <h4 className="font-extrabold text-sm sm:text-base text-foreground dark:text-white leading-snug">
-                  {config.referidosCardTitulo || `¡Gana ${config.referidosPremioSiGana || "₡1,000,000"} en Efectivo por referir!`}
+                  {(config.referidosCardTitulo || `¡Gana ${config.referidosPremioSiGana || "₡1 000 000"} en Efectivo por referir!`).replace(/₡(\d+(?:,\d{3})+)/g, (_m, n) => "₡" + n.replace(/,/g, " "))}
                 </h4>
                 <p className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 leading-relaxed mt-1">
-                  {config.referidosCardDesc || `Comparte tu enlace. Si un amigo que invitaste resulta ganador con su número oficial, ¡tú recibes ${config.referidosPremioSiGana || "₡1,000,000"} en efectivo directo a tu cuenta!`}
+                  {(config.referidosCardDesc || `Comparte tu enlace. Si un amigo que invitaste resulta ganador con su número oficial, ¡tú recibes ${config.referidosPremioSiGana || "₡1 000 000"} en efectivo directo a tu cuenta!`).replace(/₡(\d+(?:,\d{3})+)/g, (_m, n) => "₡" + n.replace(/,/g, " "))}
                 </p>
               </div>
             </div>
