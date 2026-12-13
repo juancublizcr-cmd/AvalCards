@@ -9,6 +9,7 @@ import {
   Download,
   Eye,
   FileSpreadsheet,
+  RotateCcw,
   Search,
   ShieldCheck,
   Smartphone,
@@ -17,6 +18,16 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
@@ -78,6 +89,7 @@ export function PagosSection({
   const [filtroMetodo, setFiltroMetodo] = useState<string>("todos");
   const [pagina, setPagina] = useState(1);
   const [detalle, setDetalle] = useState<Orden | null>(null);
+  const [ordenARechazar, setOrdenARechazar] = useState<Orden | null>(null);
 
   const superMoneda = config?.supertokenMoneda || "CRC";
   const superSimbolo = superMoneda === "CRC" ? "₡" : "$";
@@ -123,9 +135,17 @@ export function PagosSection({
       toast.success("Transacción aprobada", {
         description: `Se actualizó la orden ${o.id} en la base de datos.`,
       });
+    } else if (nuevo === "pendiente") {
+      toast.info("Orden devuelta a pendiente", {
+        description: `La orden ${o.id} volvió a revisión pendiente.`,
+      });
     } else {
       toast.error("Transacción rechazada", {
         description: `La orden ${o.id} fue marcada como rechazada.`,
+        action: {
+          label: "Deshacer",
+          onClick: () => decidir(o, "pendiente"),
+        },
       });
     }
   };
@@ -381,9 +401,18 @@ export function PagosSection({
                         <Button
                           variant="destructive"
                           size="sm"
-                          onClick={() => decidir(o, "rechazada")}
+                          onClick={() => setOrdenARechazar(o)}
                         >
                           <X /> Rechazar
+                        </Button>
+                      </>
+                    ) : o.estado === "rechazada" ? (
+                      <>
+                        <Button variant="success" size="sm" onClick={() => decidir(o, "aprobada")}>
+                          <Check /> Reactivar y Aprobar
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => decidir(o, "pendiente")}>
+                          <RotateCcw /> A Pendiente
                         </Button>
                       </>
                     ) : null}
@@ -533,9 +562,26 @@ export function PagosSection({
                   <Button
                     variant="destructive"
                     className="flex-1"
-                    onClick={() => decidir(detalle, "rechazada")}
+                    onClick={() => setOrdenARechazar(detalle)}
                   >
                     <X /> Rechazar
+                  </Button>
+                </div>
+              ) : detalle.estado === "rechazada" ? (
+                <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                  <Button
+                    variant="success"
+                    className="flex-1"
+                    onClick={() => decidir(detalle, "aprobada")}
+                  >
+                    <Check /> Reactivar y Aprobar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => decidir(detalle, "pendiente")}
+                  >
+                    <RotateCcw /> Devolver a Pendiente
                   </Button>
                 </div>
               ) : null}
@@ -543,6 +589,32 @@ export function PagosSection({
           ) : null}
         </SheetContent>
       </Sheet>
+
+      <AlertDialog open={Boolean(ordenARechazar)} onOpenChange={(open) => { if (!open) setOrdenARechazar(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Rechazar orden {ordenARechazar?.id}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vas a marcar como rechazada la orden de{" "}
+              <strong className="text-foreground">{ordenARechazar?.nombre}</strong> ({ordenARechazar?.cantidad} tokens · ₡{(ordenARechazar?.precio || 0).toLocaleString("es-CR")}). Si te equivocas, luego podrás reactivarla desde la tabla o el detalle.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (ordenARechazar) {
+                  decidir(ordenARechazar, "rechazada");
+                  setOrdenARechazar(null);
+                }
+              }}
+            >
+              Confirmar Rechazo
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       </div>
     </div>
   );

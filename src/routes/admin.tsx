@@ -235,8 +235,18 @@ function Admin() {
       setOrdenes((prev) => prev.map((o) => (o.id === id ? { ...o, estado } : o)));
 
       const ordenObj = ordenes.find((o) => o.id === id);
-      const accion = estado === "aprobada" ? "APROBAR_ORDEN" : "RECHAZAR_ORDEN";
-      const titulo = estado === "aprobada" ? "Aprobó transacción de pago" : "Rechazó transacción de pago";
+      const accion =
+        estado === "aprobada"
+          ? "APROBAR_ORDEN"
+          : estado === "pendiente"
+            ? "APROBAR_ORDEN"
+            : "RECHAZAR_ORDEN";
+      const titulo =
+        estado === "aprobada"
+          ? "Aprobó transacción de pago"
+          : estado === "pendiente"
+            ? "Devolvió orden rechazada a pendiente"
+            : "Rechazó transacción de pago";
       const detalles = `${sessionUser?.nombre || "Administrador"} marcó la orden #${id} como ${estado.toUpperCase()}${
         ordenObj ? ` (${ordenObj.cantidad} tokens · ₡${Number(ordenObj.monto || 0).toLocaleString("es-CR")})` : ""
       }.`;
