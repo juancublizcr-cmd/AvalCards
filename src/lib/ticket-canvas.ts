@@ -3,7 +3,7 @@ import type { Orden } from "@/lib/orders";
 /**
  * Genera y descarga una imagen PNG de alta resolución con el Tiquete Digital Oficial de Aval Community CR
  */
-export async function descargarTiqueteImagen(orden: Orden, premioMayor = "1° Lugar", supertokenPremioUsd?: number): Promise<void> {
+export async function descargarTiqueteImagen(orden: Orden, premioMayor = "1.er, 2.° y 3.er Lugar · Evento Oficial", supertokenPremioUsd?: number): Promise<void> {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -118,7 +118,7 @@ export async function descargarTiqueteImagen(orden: Orden, premioMayor = "1° Lu
   ctx.fillText("MÉTODO DE PAGO:", 130, boxY + 235);
   ctx.fillStyle = "#f97316";
   ctx.font = "bold 22px sans-serif, Arial";
-  ctx.fillText((orden.metodo_pago || "SINPE Móvil").toUpperCase(), 320, boxY + 235);
+  ctx.fillText((orden.metodo_pago || "SINPE Móvil").toUpperCase(), 330, boxY + 235);
 
   // Columna 2
   ctx.fillStyle = "#a1a1aa";
@@ -140,7 +140,8 @@ export async function descargarTiqueteImagen(orden: Orden, premioMayor = "1° Lu
   ctx.fillText("TOTAL PAGADO:", 620, boxY + 235);
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 24px monospace, sans-serif";
-  ctx.fillText(`₡${orden.precio.toLocaleString("es-CR")}`, 780, boxY + 235);
+  const precioFormateado = Math.round(Number(orden.precio) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  ctx.fillText(`₡${precioFormateado}`, 795, boxY + 235);
 
   // 6. Tokens Asignados
   const tokensY = boxY + boxHeight + 40;
@@ -151,7 +152,7 @@ export async function descargarTiqueteImagen(orden: Orden, premioMayor = "1° Lu
 
   ctx.fillStyle = "#a1a1aa";
   ctx.font = "18px sans-serif, Arial";
-  ctx.fillText(`Participando por: ${premioMayor} 0KM`, width / 2, tokensY + 30);
+  ctx.fillText(`Participando por: ${premioMayor}`, width / 2, tokensY + 30);
 
   // Grilla de números
   const nums = orden.numeros || [];
