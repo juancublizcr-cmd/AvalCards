@@ -273,6 +273,19 @@ export function ComunidadDirectaLanding({
           {[1, 2, 3].map((lvl) => {
             const isActive = podioActivo === lvl;
             const d = podioData[lvl as 1 | 2 | 3];
+            const activeClasses =
+              lvl === 1
+                ? "bg-gradient-to-b from-amber-300 via-amber-400 to-yellow-500 text-black border-amber-200 shadow-[0_6px_24px_rgba(245,158,11,0.4)] -translate-y-0.5"
+                : lvl === 2
+                ? "bg-gradient-to-b from-zinc-100 via-zinc-300 to-zinc-400 text-black border-white/80 shadow-[0_6px_22px_rgba(255,255,255,0.25)] -translate-y-0.5"
+                : "bg-gradient-to-b from-emerald-300 via-emerald-400 to-teal-500 text-black border-emerald-200 shadow-[0_6px_22px_rgba(16,185,129,0.35)] -translate-y-0.5";
+            const inactiveClasses =
+              lvl === 1
+                ? "bg-gradient-to-b from-amber-500/[0.08] to-zinc-950 text-zinc-300 border-amber-500/25 hover:border-amber-400/60 hover:text-amber-200 hover:-translate-y-0.5"
+                : lvl === 2
+                ? "bg-gradient-to-b from-white/[0.06] to-zinc-950 text-zinc-300 border-white/15 hover:border-zinc-300/50 hover:text-white hover:-translate-y-0.5"
+                : "bg-gradient-to-b from-emerald-500/[0.08] to-zinc-950 text-zinc-300 border-emerald-500/25 hover:border-emerald-400/60 hover:text-emerald-200 hover:-translate-y-0.5";
+
             return (
               <button
                 key={lvl}
@@ -281,14 +294,20 @@ export function ComunidadDirectaLanding({
                   setPodioActivo(lvl as 1 | 2 | 3);
                   setOpcionElegida(0);
                 }}
-                className={`py-2 px-2 rounded-xl text-xs font-black transition-all cursor-pointer border flex flex-col items-center justify-center gap-0.5 ${
-                  isActive
-                    ? "bg-amber-500 text-black border-amber-400 shadow-lg shadow-amber-500/20 scale-[1.01]"
-                    : "bg-zinc-900/60 text-zinc-400 border-white/10 hover:bg-zinc-900 hover:text-white"
+                className={`relative overflow-hidden py-2 px-2 rounded-xl text-xs font-black transition-all duration-300 cursor-pointer border flex flex-col items-center justify-center gap-0.5 ${
+                  isActive ? activeClasses : inactiveClasses
                 }`}
               >
-                <span>{d.badge}</span>
-                <span className="text-[10px] font-semibold opacity-90">{d.resumen}</span>
+                {isActive && (
+                  <>
+                    <span className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent" />
+                    <span className="animate-aval-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+                  </>
+                )}
+                <span className="relative z-10 flex items-center gap-1">
+                  {d.badge}
+                </span>
+                <span className="relative z-10 text-[10px] font-semibold opacity-90">{d.resumen}</span>
               </button>
             );
           })}
@@ -436,39 +455,96 @@ export function ComunidadDirectaLanding({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-2">
-            {paquetes.slice(0, 4).map((p) => {
+            {paquetes.slice(0, 4).map((p, idx) => {
               const isSelected = paqueteSeleccionado.cantidad === p.cantidad;
               const esPopular = p.popular || p.cantidad === 6;
+              const esVip = p.cantidad >= 24;
               const tagTexto = p.tag || (p.cantidad === 6 ? (config.paqueteTagBest || "EL MEJOR · MÁS VENDIDO") : (config.paqueteTagPopular || "MÁS VENDIDO"));
+              const subBadge =
+                p.cantidad <= 3
+                  ? "Inicio"
+                  : p.cantidad === 6
+                  ? "2x Chances"
+                  : p.cantidad === 12
+                  ? "⚡ 4x Chances"
+                  : `👑 VIP · ${Math.max(2, Math.round(p.cantidad / 3))}x`;
 
               return (
                 <button
                   key={p.cantidad}
                   type="button"
                   onClick={() => setPaqueteSeleccionado(p)}
-                  className={`group relative rounded-2xl p-4 sm:p-5 text-left transition-all cursor-pointer border flex flex-col justify-between ${
+                  className={`group relative rounded-2xl p-4 sm:p-5 text-left transition-all duration-300 cursor-pointer border flex flex-col justify-between ${
                     isSelected
-                      ? "border-amber-500 bg-gradient-to-b from-amber-500/15 via-zinc-950 to-zinc-950 ring-2 ring-amber-500/50 shadow-xl shadow-amber-500/15"
-                      : "border-white/10 bg-zinc-950/80 hover:border-white/20 hover:bg-zinc-900/60"
+                      ? "-translate-y-1 border-amber-400 bg-gradient-to-b from-amber-500/20 via-amber-950/20 to-zinc-950 ring-2 ring-amber-400/60 shadow-[0_12px_30px_rgba(245,158,11,0.22)]"
+                      : esVip
+                      ? "border-amber-500/25 bg-gradient-to-b from-amber-500/[0.06] via-zinc-950 to-zinc-950 hover:-translate-y-0.5 hover:border-amber-400/50 hover:shadow-[0_8px_20px_rgba(245,158,11,0.12)]"
+                      : "border-white/10 bg-gradient-to-b from-zinc-900/60 to-zinc-950 hover:-translate-y-0.5 hover:border-amber-500/40 hover:bg-zinc-900/80"
                   }`}
                 >
+                  {/* Brillo superior + marca de agua sutil dentro de la tarjeta */}
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                    {isSelected && (
+                      <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
+                    )}
+                    <div
+                      className={`absolute -bottom-3 -right-3 transition-all duration-300 ${
+                        isSelected
+                          ? "text-amber-400/15 scale-110 -rotate-12"
+                          : "text-white/[0.04] group-hover:text-amber-400/10 group-hover:-rotate-6"
+                      }`}
+                    >
+                      {esVip ? <Crown className="size-20" /> : <Ticket className="size-20" />}
+                    </div>
+                  </div>
+
                   {esPopular && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2.5 py-0.5 text-[9px] sm:text-[10px] font-black text-black shadow-md flex items-center gap-1 whitespace-nowrap uppercase tracking-wider z-10">
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 px-2.5 py-0.5 text-[9px] sm:text-[10px] font-black text-black shadow-[0_4px_14px_rgba(245,158,11,0.45)] flex items-center gap-1 whitespace-nowrap uppercase tracking-wider z-10 animate-pulse" style={{ animationDuration: "2.8s" }}>
                       <Flame className="size-2.5 fill-black text-black" /> {tagTexto}
                     </span>
                   )}
 
-                  <div>
-                    <div className="font-display text-4xl sm:text-5xl font-black text-amber-500 leading-none">
-                      {p.cantidad}
+                  {/* Fila superior: Número + Check / Mini-etiqueta */}
+                  <div className="relative z-10">
+                    <div className="flex items-start justify-between gap-1">
+                      <div
+                        className={`font-display text-4xl sm:text-5xl font-black leading-none bg-gradient-to-b bg-clip-text text-transparent transition-all ${
+                          isSelected
+                            ? "from-amber-200 via-amber-400 to-yellow-600 drop-shadow-[0_2px_10px_rgba(245,158,11,0.35)]"
+                            : "from-amber-300 via-amber-500 to-amber-600 group-hover:from-amber-200 group-hover:to-amber-500"
+                        }`}
+                      >
+                        {p.cantidad}
+                      </div>
+
+                      {isSelected ? (
+                        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-400 text-black shadow-sm">
+                          <CheckCircle2 className="size-3.5 stroke-[2.75]" />
+                        </span>
+                      ) : (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-tight border ${
+                            esVip
+                              ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                              : idx === 2
+                              ? "border-sky-500/30 bg-sky-500/10 text-sky-300"
+                              : "border-white/10 bg-white/[0.04] text-zinc-400"
+                          }`}
+                        >
+                          {subBadge}
+                        </span>
+                      )}
                     </div>
+
                     <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-2 leading-tight">
                       {config.paquetesTokensLabel || "Tokens Digitales Oficiales"}
                     </div>
                   </div>
 
-                  <div className="mt-4 text-xl sm:text-2xl font-black text-white font-mono tracking-tight">
-                    {`₡${formatNumber(p.precio)}`}
+                  <div className="relative z-10 mt-4 flex items-baseline justify-between gap-1">
+                    <span className={`text-xl sm:text-2xl font-black font-mono tracking-tight transition-colors ${isSelected ? "text-amber-100" : "text-white"}`}>
+                      {`₡${formatNumber(p.precio)}`}
+                    </span>
                   </div>
                 </button>
               );
@@ -480,15 +556,63 @@ export function ComunidadDirectaLanding({
             type="button"
             size="lg"
             onClick={() => onSeleccionarPaquete(paqueteSeleccionado)}
-            className="w-full h-13 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-500 text-black font-black text-base shadow-xl shadow-amber-500/25 transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] gap-2 tracking-wider uppercase mt-1"
+            className="relative overflow-hidden w-full h-13 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:via-yellow-300 hover:to-amber-500 text-black font-black text-base shadow-[0_10px_30px_rgba(245,158,11,0.35)] transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] tracking-wider uppercase mt-1"
           >
-            PARTICIPAR AHORA · {formatCRC(paqueteSeleccionado.precio)}
-            <ArrowRight className="size-5" />
+            {/* Fondo animado estilo confeti / partículas flotantes + destello */}
+            <span className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+              <span className="animate-aval-shimmer absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+              {[
+                { left: "6%", top: "65%", w: "6px", h: "6px", r: "2px", c: "bg-white/50", dur: "3.4s", delay: "0s" },
+                { left: "14%", top: "40%", w: "10px", h: "3px", r: "99px", c: "bg-amber-950/25", dur: "4.2s", delay: "0.6s" },
+                { left: "24%", top: "75%", w: "5px", h: "5px", r: "1px", c: "bg-orange-700/35", dur: "3.8s", delay: "1.2s" },
+                { left: "34%", top: "55%", w: "8px", h: "3px", r: "99px", c: "bg-white/55", dur: "4.5s", delay: "0.3s" },
+                { left: "44%", top: "70%", w: "6px", h: "6px", r: "2px", c: "bg-yellow-100/60", dur: "3.6s", delay: "1.8s" },
+                { left: "56%", top: "50%", w: "9px", h: "3px", r: "99px", c: "bg-amber-950/20", dur: "4.1s", delay: "0.9s" },
+                { left: "66%", top: "75%", w: "5px", h: "5px", r: "1px", c: "bg-white/50", dur: "3.5s", delay: "1.5s" },
+                { left: "76%", top: "45%", w: "8px", h: "3px", r: "99px", c: "bg-orange-800/30", dur: "4.3s", delay: "0.2s" },
+                { left: "86%", top: "70%", w: "6px", h: "6px", r: "2px", c: "bg-white/55", dur: "3.7s", delay: "1.1s" },
+                { left: "93%", top: "55%", w: "5px", h: "5px", r: "1px", c: "bg-amber-950/25", dur: "4.0s", delay: "2.1s" },
+              ].map((p, i) => (
+                <span
+                  key={i}
+                  className={`animate-aval-confetti absolute ${p.c}`}
+                  style={{
+                    left: p.left,
+                    top: p.top,
+                    width: p.w,
+                    height: p.h,
+                    borderRadius: p.r,
+                    ["--dur" as any]: p.dur,
+                    ["--delay" as any]: p.delay,
+                  }}
+                />
+              ))}
+            </span>
+
+            <span className="relative z-10 inline-flex items-center gap-2">
+              PARTICIPAR AHORA · {formatCRC(paqueteSeleccionado.precio)}
+              <ArrowRight className="size-5" />
+            </span>
           </Button>
 
-          <p className="text-center text-[10px] text-zinc-500">
-            Acepta SINPE Móvil oficial y Tarjeta. Consulta las condiciones y reglamento de participación.
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] text-zinc-400">
+            <span className="inline-flex items-center justify-center rounded bg-amber-500/15 border border-amber-500/40 px-1.5 py-0.5 text-[10px] font-black text-amber-400 leading-none">
+              +18
+            </span>
+            <span className="font-semibold text-zinc-300">Exclusivo mayores de edad</span>
+            <span className="text-zinc-600">·</span>
+            <span className="text-zinc-500">
+              Acepta SINPE Móvil y Tarjeta.{" "}
+              <Link to="/terminos" className="underline hover:text-zinc-300">
+                Condiciones y reglamento
+              </Link>{" "}
+              y{" "}
+              <Link to="/privacidad" className="underline hover:text-zinc-300">
+                privacidad
+              </Link>
+              .
+            </span>
+          </div>
 
           {/* Tarjetas de Transparencia y Respaldo / Garantía de Cumplimiento */}
           {config.mostrarTarjetasGarantia !== false && (

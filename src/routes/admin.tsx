@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ExternalLink, Flame, LogOut, Menu, Search } from "lucide-react";
-import { actualizarEstadoOrden, fetchOrdenes, type Orden } from "@/lib/orders";
+import { actualizarEstadoOrden, fetchOrdenes, quitarSuperTokenOrden, type Orden } from "@/lib/orders";
 import {
   fetchClientes,
   fetchConfig,
@@ -264,6 +264,23 @@ function Admin() {
     }
   };
 
+  const quitarSuperToken = async (id: string, nuevoPrecio: number) => {
+    try {
+      await quitarSuperTokenOrden(id, nuevoPrecio);
+      setOrdenes((prev) =>
+        prev.map((o) =>
+          o.id === id ? { ...o, supertoken: false, monto_supertoken: 0, precio: nuevoPrecio } : o
+        )
+      );
+      toast.success("SuperToken eliminado de la orden", {
+        description: `La orden #${id} ahora es una orden normal (₡${nuevoPrecio.toLocaleString("es-CR")}).`,
+      });
+    } catch (err) {
+      console.error(err);
+      toast.error("Error al quitar SuperToken en Supabase");
+    }
+  };
+
   const handleCambiarSeccion = (s: AdminSeccion) => {
     const email = sessionUser?.email?.toLowerCase();
     const esSuper = Boolean(
@@ -426,7 +443,12 @@ function Admin() {
               ) : null}
               {seccion === "remates" ? <RematesSection /> : null}
               {seccion === "pagos" ? (
-                <PagosSection ordenes={ordenes} onEstado={cambiarEstado} config={config} />
+                <PagosSection
+                  ordenes={ordenes}
+                  onEstado={cambiarEstado}
+                  onQuitarSuperToken={quitarSuperToken}
+                  config={config}
+                />
               ) : null}
               {seccion === "facturacion" ? (
                 <FacturacionSection ordenes={ordenes} />

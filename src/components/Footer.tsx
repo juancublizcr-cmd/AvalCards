@@ -171,6 +171,12 @@ export function Footer({ config: configProp }: { config?: Config } = {}) {
                     <ShieldCheck className="size-3.5 text-primary" /> Política de Reembolsos
                   </Link>
                 </li>
+                <li className="text-[11px] text-zinc-400 flex items-center gap-1.5 pt-0.5">
+                  <span className="inline-flex items-center justify-center rounded bg-amber-500/15 border border-amber-500/40 px-1.5 py-0.2 text-[10px] font-black text-amber-400">
+                    +18
+                  </span>
+                  <span>Exclusivo mayores de edad</span>
+                </li>
               </>
             )}
             {config.footerMostrarWhatsApp !== false && (

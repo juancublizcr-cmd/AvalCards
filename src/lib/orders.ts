@@ -159,6 +159,17 @@ export async function actualizarEstadoOrden(
   if (error) throw new Error(error.message);
 }
 
+export async function quitarSuperTokenOrden(
+  id: string,
+  nuevoPrecio: number,
+): Promise<void> {
+  const { error } = await supabase
+    .from("ordenes")
+    .update({ supertoken: false, monto_supertoken: 0, precio: nuevoPrecio })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
 export async function buscarPorTelefono(termino: string): Promise<Orden[]> {
   const t = termino.trim();
   if (!t) return [];

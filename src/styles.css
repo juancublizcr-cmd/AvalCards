@@ -219,3 +219,39 @@
     color: var(--color-foreground);
   }
 }
+
+@keyframes aval-confetti-drift {
+  0% {
+    transform: translateY(14px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-22px) translateX(10px) rotate(140deg);
+    opacity: 0;
+  }
+}
+
+@keyframes aval-btn-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.animate-aval-confetti {
+  animation: aval-confetti-drift var(--dur, 4s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.animate-aval-shimmer {
+  animation: aval-btn-shimmer 4.2s ease-in-out infinite;
+}

@@ -9,6 +9,8 @@ import {
   Download,
   Eye,
   FileSpreadsheet,
+  Loader2,
+  Mail,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -45,6 +47,7 @@ import {
 import type { Orden } from "@/lib/orders";
 import type { Config } from "@/lib/admin-store";
 import { exportarOrdenesExcel } from "@/lib/export-excel";
+import { enviarCorreoConfirmacionOrden } from "@/lib/email-service";
 
 const POR_PAGINA = 8;
 
@@ -78,10 +81,12 @@ function formatearFechaHora(fechaStr?: string) {
 export function PagosSection({
   ordenes,
   onEstado,
+  onQuitarSuperToken,
   config,
 }: {
   ordenes: Orden[];
   onEstado: (id: string, estado: Orden["estado"]) => void;
+  onQuitarSuperToken?: (id: string, nuevoPrecio: number) => void | Promise<void>;
   config?: Config;
 }) {
   const [q, setQ] = useState("");
@@ -90,6 +95,7 @@ export function PagosSection({
   const [pagina, setPagina] = useState(1);
   const [detalle, setDetalle] = useState<Orden | null>(null);
   const [ordenARechazar, setOrdenARechazar] = useState<Orden | null>(null);
+  const [enviandoCorreoId, setEnviandoCorreoId] = useState<string | null>(null);
 
   const superMoneda = config?.supertokenMoneda || "CRC";
   const superSimbolo = superMoneda === "CRC" ? "₡" : "$";
@@ -147,6 +153,51 @@ export function PagosSection({
           onClick: () => decidir(o, "pendiente"),
         },
       });
+    }
+  };
+
+  const reenviarCorreoAdmin = async (o: Orden) => {
+    if (!o.email || !o.email.includes("@")) {
+      toast.error("Esta orden no tiene un correo electrónico válido");
+      return;
+    }
+    setEnviandoCorreoId(o.id);
+    try {
+      const res = await enviarCorreoConfirmacionOrden({
+        apiKey: config?.resendApiKey,
+        from: config?.resendFromEmail,
+        to: o.email.trim(),
+        orden: {
+          id: o.id,
+          nombre: o.nombre,
+          telefono: o.telefono,
+          email: o.email.trim(),
+          cantidad: o.cantidad,
+          precio: o.precio,
+          numeros: o.numeros || [],
+          estado: o.estado,
+          supertoken: o.supertoken ?? false,
+          monto_supertoken: o.monto_supertoken ?? 0,
+          metodo_pago: o.metodo_pago,
+          fecha: o.fecha,
+        },
+        tipo: o.estado === "aprobada" ? "aprobada" : "compra_nueva",
+      });
+      if (res.ok) {
+        toast.success("Correo reenviado con éxito", {
+          description: `Se envió la tarjeta de tokens de la orden ${o.id} a ${o.email}.`,
+        });
+      } else {
+        toast.error("No se pudo enviar el correo", {
+          description: res.error || "Verifica la configuración de Resend.",
+        });
+      }
+    } catch (err: any) {
+      toast.error("Error al reenviar correo", {
+        description: err?.message || "Intenta nuevamente.",
+      });
+    } finally {
+      setEnviandoCorreoId(null);
     }
   };
 
@@ -493,13 +544,61 @@ export function PagosSection({
                 />
               </div>
 
+              {detalle.email && detalle.email.includes("@") && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={enviandoCorreoId === detalle.id}
+                  onClick={() => void reenviarCorreoAdmin(detalle)}
+                  className="w-full h-auto py-2.5 px-4 whitespace-normal text-center gap-2 border-primary/40 bg-primary/5 text-primary hover:bg-primary/15 font-bold cursor-pointer"
+                >
+                  {enviandoCorreoId === detalle.id ? (
+                    <Loader2 className="size-4 shrink-0 animate-spin" />
+                  ) : (
+                    <Mail className="size-4 shrink-0" />
+                  )}
+                  <span>
+                    {enviandoCorreoId === detalle.id
+                      ? "Enviando correo..."
+                      : "Reenviar Correo de Tokens"}
+                  </span>
+                </Button>
+              )}
+
               {detalle.supertoken && (
-                <div className="flex items-center gap-3 rounded-xl border-2 border-amber-500/50 bg-amber-500/15 p-3.5 text-xs text-amber-500 font-medium shadow-sm">
-                  <Crown className="size-5 text-amber-500 shrink-0" />
-                  <div>
-                    <strong className="block text-sm">SuperToken VIP Activo</strong>
-                    <span>Esta orden califica para bonos en efectivo: {superSimbolo}{superPremio1} (1° Lugar), {superSimbolo}{superPremio2} (2° Lugar) y {superSimbolo}{superPremio3} (3° Lugar).</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border-2 border-amber-500/50 bg-amber-500/15 p-3.5 text-xs text-amber-500 font-medium shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <Crown className="size-5 text-amber-500 shrink-0" />
+                    <div>
+                      <strong className="block text-sm">SuperToken VIP Activo</strong>
+                      <span>Esta orden califica para bonos en efectivo: {superSimbolo}{superPremio1} (1° Lugar), {superSimbolo}{superPremio2} (2° Lugar) y {superSimbolo}{superPremio3} (3° Lugar).</span>
+                    </div>
                   </div>
+                  {onQuitarSuperToken && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0 border-destructive/50 bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground font-bold cursor-pointer"
+                      onClick={() => {
+                        const extra =
+                          detalle.monto_supertoken && detalle.monto_supertoken > 0
+                            ? detalle.monto_supertoken
+                            : 0;
+                        const nuevoPrecio = Math.max(0, (detalle.precio || 0) - extra);
+                        void onQuitarSuperToken(detalle.id, nuevoPrecio);
+                        setDetalle({
+                          ...detalle,
+                          supertoken: false,
+                          monto_supertoken: 0,
+                          precio: nuevoPrecio,
+                        });
+                      }}
+                    >
+                      <X className="size-3.5" /> Quitar SuperToken
+                    </Button>
+                  )}
                 </div>
               )}
 

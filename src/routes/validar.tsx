@@ -11,6 +11,7 @@ import {
   Flame,
   Gift,
   Loader2,
+  Mail,
   MessageCircle,
   PartyPopper,
   Printer,
@@ -51,6 +52,7 @@ import { descargarTiqueteImagen } from "@/lib/ticket-canvas";
 import { StoryShareModal } from "@/components/StoryShareModal";
 import { toast } from "sonner";
 import { Footer } from "@/components/Footer";
+import { enviarCorreoConfirmacionOrden } from "@/lib/email-service";
 import { ConsultaStickerSection } from "@/components/ConsultaStickerSection";
 
 export const Route = createFileRoute("/validar")({
@@ -96,6 +98,60 @@ function Validar() {
   const [config, setConfig] = useState<Config>(CONFIG_DEFAULT);
   const [modalHistoria, setModalHistoria] = useState(false);
   const [datosHistoria, setDatosHistoria] = useState<any>(null);
+  const [reenviandoOrdenId, setReenviandoOrdenId] = useState<string | null>(null);
+  const [cooldownOrdenes, setCooldownOrdenes] = useState<Record<string, number>>({});
+
+  const reenviarAMiCorreo = async (o: Orden) => {
+    if (!o.email || !o.email.includes("@")) {
+      toast.error("Esta orden no tiene un correo electrónico registrado.");
+      return;
+    }
+    const ahora = Date.now();
+    const hasta = cooldownOrdenes[o.id] || 0;
+    if (ahora < hasta) {
+      const segs = Math.ceil((hasta - ahora) / 1000);
+      toast.info(`Espera ${segs} segundos antes de reenviar de nuevo.`);
+      return;
+    }
+    setReenviandoOrdenId(o.id);
+    try {
+      const res = await enviarCorreoConfirmacionOrden({
+        apiKey: config.resendApiKey,
+        from: config.resendFromEmail,
+        to: o.email.trim(),
+        orden: {
+          id: o.id,
+          nombre: o.nombre,
+          telefono: o.telefono,
+          email: o.email.trim(),
+          cantidad: o.cantidad,
+          precio: o.precio,
+          numeros: o.numeros || [],
+          estado: o.estado,
+          supertoken: o.supertoken ?? false,
+          monto_supertoken: o.monto_supertoken ?? 0,
+          metodo_pago: o.metodo_pago,
+          fecha: o.fecha,
+        },
+        premioNombre: premios?.[0]?.nombre || "Premio Oficial a Elección",
+        tipo: o.estado === "aprobada" ? "aprobada" : "compra_nueva",
+      });
+      if (res.ok) {
+        setCooldownOrdenes((prev) => ({ ...prev, [o.id]: Date.now() + 60000 }));
+        toast.success("¡Correo reenviado!", {
+          description: `Enviamos tus tokens a ${o.email}. Revisa Principal o Spam.`,
+        });
+      } else {
+        toast.error("No se pudo reenviar el correo", {
+          description: res.error || "Intenta nuevamente en unos segundos.",
+        });
+      }
+    } catch {
+      toast.error("Ocurrió un error al reenviar el correo.");
+    } finally {
+      setReenviandoOrdenId(null);
+    }
+  };
 
   useEffect(() => {
     void fetchConfig().then((c) => {
@@ -705,7 +761,7 @@ function Validar() {
                         </div>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${estado.clase}`}
                       >
@@ -719,6 +775,23 @@ function Validar() {
                       >
                         <Coins className="size-3.5 text-primary" /> Ver Comprobante
                       </Button>
+                      {o.email && o.email.includes("@") && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={reenviandoOrdenId === o.id}
+                          onClick={() => void reenviarAMiCorreo(o)}
+                          className="gap-1.5 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 cursor-pointer"
+                          title={`Reenviar tokens a ${o.email}`}
+                        >
+                          {reenviandoOrdenId === o.id ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Mail className="size-3.5" />
+                          )}
+                          {reenviandoOrdenId === o.id ? "Enviando..." : "Reenviar a mi correo"}
+                        </Button>
+                      )}
                     </div>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">

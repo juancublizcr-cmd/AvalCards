@@ -28,6 +28,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { crearOrden, fetchOrdenesPorTelefono, leerSeleccion, limpiarSeleccion, type Seleccion } from "@/lib/orders";
 import { getFacturaOSConfig } from "@/lib/facturaos";
 import { fetchConfig, fetchSorteo, type Config, type Sorteo, CONFIG_DEFAULT, SORTEO_DEFAULT } from "@/lib/admin-store";
@@ -113,6 +121,14 @@ function Checkout() {
   const [facturaNombre, setFacturaNombre] = useState("");
   const [facturaData, setFacturaData] = useState<any>(null);
 
+  // Confirmaciones legales y mayoría de edad (Modal sin alargar la página)
+  const [aceptoCondiciones, setAceptoCondiciones] = useState(false);
+  const [confirmoMayorEdad, setConfirmoMayorEdad] = useState(false);
+  const [aceptoPrivacidad, setAceptoPrivacidad] = useState(false);
+  const [aceptoPromociones, setAceptoPromociones] = useState(false);
+  const [modalConfirmaciones, setModalConfirmaciones] = useState(false);
+  const [errorModalConfirmaciones, setErrorModalConfirmaciones] = useState(false);
+
   type Errores = {
     nombre?: string;
     telefono?: string;
@@ -121,6 +137,7 @@ function Checkout() {
     tarjeta?: string;
     facturaCedula?: string;
     facturaNombre?: string;
+    confirmaciones?: string;
   };
   const [errores, setErrores] = useState<Errores>({});
   const [archivo, setArchivo] = useState<File | null>(null);
@@ -241,8 +258,8 @@ function Checkout() {
   );
   const ventasCerradas = !config.ventasActivas || estadoSorteo.estado !== "VENTAS_ABIERTAS";
 
-  const enviar = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const enviar = async (e?: React.FormEvent, forzarDesdeModal = false) => {
+    if (e) e.preventDefault();
 
     if (ventasCerradas) {
       toast.error("Las ventas para esta edición ya han finalizado formalmente.");
@@ -291,11 +308,20 @@ function Checkout() {
         description: primerError,
       });
       const primerKey = Object.keys(nuevos)[0];
-      const el = document.getElementById(primerKey) || document.getElementById(`tarjeta-${primerKey}`) || document.getElementById("archivo-input");
+      const el =
+        document.getElementById(primerKey) ||
+        document.getElementById(`tarjeta-${primerKey}`) ||
+        document.getElementById("archivo-input");
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         el.focus();
       }
+      return;
+    }
+
+    if (!forzarDesdeModal && (!aceptoCondiciones || !confirmoMayorEdad || !aceptoPrivacidad)) {
+      setErrorModalConfirmaciones(false);
+      setModalConfirmaciones(true);
       return;
     }
 
@@ -1527,10 +1553,183 @@ function Checkout() {
               "📱 Enviar Comprobante SINPE a Validación"
             )}
           </Button>
+          <p className="text-center text-[11px] text-muted-foreground">
+            Exclusivo para mayores de 18 años (+18) · Sujeto a{" "}
+            <Link to="/terminos" target="_blank" className="underline hover:text-primary">
+              Términos
+            </Link>{" "}
+            y{" "}
+            <Link to="/privacidad" target="_blank" className="underline hover:text-primary">
+              Privacidad
+            </Link>
+            .
+          </p>
         </div>
       </form>
         )}
       </main>
+
+      {/* Modal compacto de Confirmaciones Legales y Mayoría de Edad */}
+      <Dialog open={modalConfirmaciones} onOpenChange={setModalConfirmaciones}>
+        <DialogContent className="max-w-md w-[94vw] rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-foreground">Confirmaciones</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Confirma los requisitos legales para completar tu orden.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-1">
+            {errorModalConfirmaciones && (!aceptoCondiciones || !confirmoMayorEdad || !aceptoPrivacidad) && (
+              <div className="rounded-xl border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive">
+                Marcá las confirmaciones obligatorias para continuar.
+              </div>
+            )}
+
+            <label
+              className={`block rounded-xl border p-3 cursor-pointer transition-colors ${
+                errorModalConfirmaciones && !aceptoCondiciones
+                  ? "border-destructive/70 bg-destructive/10"
+                  : aceptoCondiciones
+                  ? "border-primary/60 bg-primary/5"
+                  : "border-border bg-secondary/30"
+              }`}
+            >
+              <span className="inline-block rounded-full border border-destructive/40 bg-destructive/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-destructive mb-1.5">
+                Obligatoria
+              </span>
+              <div className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={aceptoCondiciones}
+                  onChange={(e) => setAceptoCondiciones(e.target.checked)}
+                  className="mt-0.5 size-4 shrink-0 rounded accent-amber-500 cursor-pointer"
+                />
+                <span className="text-xs text-foreground/90 leading-relaxed">
+                  Leí y acepto las{" "}
+                  <Link
+                    to="/terminos"
+                    target="_blank"
+                    className="text-primary underline underline-offset-2 font-semibold"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    condiciones de compra y reglas de la promoción
+                  </Link>{" "}
+                  indicada en mi pedido.
+                </span>
+              </div>
+            </label>
+
+            <label
+              className={`block rounded-xl border p-3 cursor-pointer transition-colors ${
+                errorModalConfirmaciones && !confirmoMayorEdad
+                  ? "border-destructive/70 bg-destructive/10"
+                  : confirmoMayorEdad
+                  ? "border-primary/60 bg-primary/5"
+                  : "border-border bg-secondary/30"
+              }`}
+            >
+              <span className="inline-block rounded-full border border-destructive/40 bg-destructive/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-destructive mb-1.5">
+                Obligatoria
+              </span>
+              <div className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={confirmoMayorEdad}
+                  onChange={(e) => setConfirmoMayorEdad(e.target.checked)}
+                  className="mt-0.5 size-4 shrink-0 rounded accent-amber-500 cursor-pointer"
+                />
+                <span className="text-xs text-foreground/90 leading-relaxed">
+                  Confirmo que soy <strong className="text-foreground">mayor de edad (18 años cumplidos o más)</strong> y cumplo su ámbito territorial.
+                </span>
+              </div>
+            </label>
+
+            <label
+              className={`block rounded-xl border p-3 cursor-pointer transition-colors ${
+                errorModalConfirmaciones && !aceptoPrivacidad
+                  ? "border-destructive/70 bg-destructive/10"
+                  : aceptoPrivacidad
+                  ? "border-primary/60 bg-primary/5"
+                  : "border-border bg-secondary/30"
+              }`}
+            >
+              <span className="inline-block rounded-full border border-destructive/40 bg-destructive/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-destructive mb-1.5">
+                Obligatoria
+              </span>
+              <div className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={aceptoPrivacidad}
+                  onChange={(e) => setAceptoPrivacidad(e.target.checked)}
+                  className="mt-0.5 size-4 shrink-0 rounded accent-amber-500 cursor-pointer"
+                />
+                <span className="text-xs text-foreground/90 leading-relaxed">
+                  Autorizo el tratamiento de mis datos para gestionar el pedido y la promoción asociada, según el{" "}
+                  <Link
+                    to="/privacidad"
+                    target="_blank"
+                    className="text-primary underline underline-offset-2 font-semibold"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    aviso de privacidad
+                  </Link>
+                  .
+                </span>
+              </div>
+            </label>
+
+            <label
+              className={`block rounded-xl border p-3 cursor-pointer transition-colors ${
+                aceptoPromociones
+                  ? "border-emerald-500/50 bg-emerald-500/5"
+                  : "border-border/70 bg-secondary/15"
+              }`}
+            >
+              <span className="inline-block rounded-full border border-border bg-secondary px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+                Opcional
+              </span>
+              <div className="flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={aceptoPromociones}
+                  onChange={(e) => setAceptoPromociones(e.target.checked)}
+                  className="mt-0.5 size-4 shrink-0 rounded accent-amber-500 cursor-pointer"
+                />
+                <span className="text-xs text-muted-foreground leading-relaxed">
+                  Deseo recibir promociones de Aval Community CR por WhatsApp y correo electrónico.
+                </span>
+              </div>
+            </label>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setModalConfirmaciones(false)}
+              className="cursor-pointer"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="hero"
+              className="bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-black font-extrabold cursor-pointer"
+              onClick={() => {
+                if (!aceptoCondiciones || !confirmoMayorEdad || !aceptoPrivacidad) {
+                  setErrorModalConfirmaciones(true);
+                  return;
+                }
+                setModalConfirmaciones(false);
+                void enviar(undefined, true);
+              }}
+            >
+              Confirmar y Enviar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>
