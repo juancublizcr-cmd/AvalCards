@@ -76,7 +76,7 @@ function TeaserPromoPage() {
 
   const telefonoWp = (config.telefonoSinpe || "86344772").replace(/\D/g, "");
   const linkWp = `https://wa.me/506${telefonoWp}?text=${encodeURIComponent(
-    "¡Hola! Vi el anuncio en redes sociales y quiero estar en la Lista VIP de WhatsApp para enterarme de primero del gran lanzamiento oficial de Aval Community CR."
+    "¡Hola! Vi el anuncio en redes sociales y quiero estar en la Lista Oficial de WhatsApp para enterarme de primero del gran lanzamiento oficial de Aval Community CR."
   )}`;
 
   // Enlaces oficiales de redes
@@ -199,7 +199,7 @@ function TeaserPromoPage() {
               className="flex items-center justify-center gap-3 w-full h-14 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-extrabold text-base shadow-[0_0_25px_rgba(16,185,129,0.35)] hover:from-emerald-500 hover:to-emerald-400 transition-all hover:scale-[1.02] cursor-pointer"
             >
               <WhatsAppIcon className="size-6 text-white" />
-              <span>Entrar a la Lista VIP en WhatsApp</span>
+              <span>Entrar a la Lista Oficial en WhatsApp</span>
             </a>
 
             {/* Fila de Redes Sociales: Instagram y Facebook */}

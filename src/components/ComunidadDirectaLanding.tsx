@@ -467,7 +467,7 @@ export function ComunidadDirectaLanding({
                   ? "2x Chances"
                   : p.cantidad === 12
                   ? "⚡ 4x Chances"
-                  : `👑 VIP · ${Math.max(2, Math.round(p.cantidad / 3))}x`;
+                  : `👑 ${Math.max(2, Math.round(p.cantidad / 3))}x Chances`;
 
               return (
                 <button

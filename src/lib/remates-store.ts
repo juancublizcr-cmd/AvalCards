@@ -57,7 +57,7 @@ const STORAGE_KEY = "aval_remates_vip_v4";
 export const REMATE_DEFAULT: Remate = {
   id: "remate-001",
   titulo: "Subaru Impreza WRX STI 2024",
-  subtitulo: "Adjudicado en el Gran Evento Promocional Aval · Puesto a Remate VIP por el Ganador",
+  subtitulo: "Adjudicado en el Gran Evento Promocional Aval · Puesto a Remate Oficial por el Ganador",
   descripcion:
     "Vehículo 100% libre de todo gravamen, con marchamo cancelado y traspaso notarial completo incluido a cargo de Aval Community CR. El ganador del sorteo original optó por monetizar el premio en nuestra sala de subastas privada.",
   imagenes: [

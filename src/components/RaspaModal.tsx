@@ -43,7 +43,7 @@ export function RaspaModal({
   open,
   onOpenChange,
   config,
-  telefonoSoporte = "86344772",
+  telefonoSoporte = "63842433",
 }: RaspaModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawing = useRef(false);

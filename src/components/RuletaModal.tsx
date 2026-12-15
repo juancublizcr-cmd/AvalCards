@@ -54,7 +54,7 @@ export function RuletaModal({
   open,
   onOpenChange,
   config,
-  telefonoSoporte = "86344772",
+  telefonoSoporte = "63842433",
 }: RuletaModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const anguloRef = useRef<number>(0);
@@ -91,13 +91,14 @@ export function RuletaModal({
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const width = canvas.width;
-      const height = canvas.height;
-      const centroX = width / 2;
-      const centroY = height / 2;
-      const radio = Math.min(centroX, centroY) - 15;
+      const size = 340;
+      const centroX = size / 2;
+      const centroY = size / 2;
+      const radio = size / 2 - 15;
 
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(canvas.width / size, canvas.height / size);
 
       // Sombra exterior
       ctx.save();
@@ -140,23 +141,39 @@ export function RuletaModal({
         ctx.strokeStyle = "#fbbf24";
         ctx.stroke();
 
-        // Texto e Icono
+        // Texto e Icono (en 2 líneas claras si es largo, sin cortar feo)
         ctx.save();
         ctx.translate(centroX, centroY);
         ctx.rotate(inicio + anguloSector / 2);
 
         ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 13px sans-serif";
-        ctx.shadowColor = "rgba(0,0,0,0.85)";
+        ctx.shadowColor = "rgba(0,0,0,0.9)";
         ctx.shadowBlur = 4;
 
-        ctx.font = "18px sans-serif";
-        ctx.fillText(p.icono || "🎁", radio - 18, 5);
+        ctx.font = "17px sans-serif";
+        ctx.fillText(p.icono || "🎁", radio - 12, 0);
 
-        ctx.font = "bold 11px sans-serif";
-        const nombreCorto = p.nombre.length > 15 ? p.nombre.substring(0, 14) + "..." : p.nombre;
-        ctx.fillText(nombreCorto, radio - 42, 4);
+        const palabras = (p.nombre || "").trim().split(/\s+/);
+        let linea1 = "";
+        let linea2 = "";
+        for (const pal of palabras) {
+          if ((linea1 + " " + pal).trim().length <= 13 && !linea2) {
+            linea1 = (linea1 + " " + pal).trim();
+          } else {
+            linea2 = (linea2 + " " + pal).trim();
+          }
+        }
+        if (linea2.length > 14) linea2 = linea2.slice(0, 13) + "…";
+
+        ctx.font = "bold 10.5px system-ui, -apple-system, sans-serif";
+        if (linea2) {
+          ctx.fillText(linea1, radio - 34, -6);
+          ctx.fillText(linea2, radio - 34, 7);
+        } else {
+          ctx.fillText(linea1, radio - 34, 0);
+        }
 
         ctx.restore();
       }
@@ -197,6 +214,7 @@ export function RuletaModal({
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("🔥", centroX, centroY);
+      ctx.restore();
     },
     [premios, numSectores, anguloSector],
   );
@@ -403,44 +421,44 @@ export function RuletaModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg border border-amber-500/40 bg-zinc-950 text-foreground p-5 sm:p-7 shadow-[0_0_50px_rgba(245,158,11,0.25)] max-h-[95vh] overflow-y-auto">
-        <DialogHeader className="text-center sm:text-center">
-          <div className="mx-auto flex flex-wrap items-center justify-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-400">
-              <Sparkles className="size-3.5" /> Ruleta de la Fortuna Express
+      <DialogContent className="w-[94vw] max-w-[94vw] sm:max-w-lg border border-amber-500/40 bg-zinc-950 text-foreground p-4 sm:p-6 shadow-[0_0_50px_rgba(245,158,11,0.25)] max-h-[92vh] overflow-y-auto overflow-x-hidden rounded-2xl">
+        <DialogHeader className="text-center sm:text-center px-4 pt-2 min-w-0">
+          <div className="mx-auto flex flex-wrap items-center justify-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-400">
+              <Sparkles className="size-3.5 shrink-0" /> Ruleta de la Fortuna Express
             </div>
             {girosDisponibles > 0 ? (
-              <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-400">
-                <Ticket className="size-3.5" /> {girosDisponibles} {girosDisponibles === 1 ? "Giro" : "Giros"} Disponible{girosDisponibles > 1 ? "s" : ""}
+              <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-400">
+                <Ticket className="size-3.5 shrink-0" /> {girosDisponibles} {girosDisponibles === 1 ? "Giro" : "Giros"}
               </div>
             ) : (
               <div className="inline-flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-mono text-zinc-400">
-                <ShieldCheck className="size-3.5 text-emerald-400" /> #{ticketFolio}
+                <ShieldCheck className="size-3.5 shrink-0 text-emerald-400" /> #{ticketFolio}
               </div>
             )}
           </div>
-          <DialogTitle className="font-display text-3xl sm:text-4xl text-white tracking-wide mt-2">
+          <DialogTitle className="font-display text-2xl sm:text-4xl text-white tracking-wide mt-2 break-words">
             {config?.ruletaTitulo || "Ruleta de la Fortuna"}
           </DialogTitle>
-          <p className="text-xs sm:text-sm text-zinc-400">
+          <p className="text-xs sm:text-sm text-zinc-400 leading-snug">
             {estado === "girando"
               ? "🔥 ¡La ruleta está girando a toda velocidad! Presiona DETENER en el segundo que elijas."
               : config?.ruletaSubtitulo || "¡Tú controlas cuándo girar y cuándo DETENER la ruleta para ganar!"}
           </p>
         </DialogHeader>
 
-        <div className="space-y-4 pt-1">
+        <div className="space-y-4 pt-1 min-w-0">
           {/* Contenedor de la Ruleta con Puntero */}
-          <div className="relative mx-auto flex items-center justify-center size-[300px] sm:size-[340px]">
+          <div className="relative mx-auto flex items-center justify-center size-[270px] sm:size-[330px]">
             <div className="absolute -top-1.5 z-20 flex flex-col items-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
-              <div className="size-6 bg-gradient-to-b from-yellow-300 to-amber-500 rotate-45 rounded-xs border-2 border-white" />
+              <div className="size-5 sm:size-6 bg-gradient-to-b from-yellow-300 to-amber-500 rotate-45 rounded-xs border-2 border-white" />
               <div className="w-1.5 h-3 bg-amber-600 rounded-b-full -mt-1" />
             </div>
 
             <canvas
               ref={canvasRef}
-              width={340}
-              height={340}
+              width={680}
+              height={680}
               className="size-full rounded-full select-none"
             />
           </div>
@@ -493,35 +511,32 @@ export function RuletaModal({
               <Button
                 type="button"
                 variant="destructive"
-                size="lg"
                 onClick={detenerRuleta}
-                className="w-full gap-2 font-bold text-base py-6 bg-gradient-to-r from-red-600 via-rose-500 to-red-600 hover:from-red-700 hover:to-red-700 shadow-[0_0_30px_rgba(239,68,68,0.5)] border-2 border-red-300 animate-pulse cursor-pointer"
+                className="w-full h-auto py-3.5 px-4 whitespace-normal text-center gap-2 font-bold text-sm sm:text-base bg-gradient-to-r from-red-600 via-rose-500 to-red-600 hover:from-red-700 hover:to-red-700 shadow-[0_0_30px_rgba(239,68,68,0.5)] border-2 border-red-300 animate-pulse cursor-pointer"
               >
-                <Square className="size-5 fill-white" />
-                🛑 ¡DETENER RULETA AHORA!
+                <Square className="size-5 shrink-0 fill-white" />
+                <span>🛑 ¡DETENER RULETA AHORA!</span>
               </Button>
             </div>
           ) : estado === "frenando" ? (
             <div className="pt-1">
               <Button
                 disabled
-                size="lg"
-                className="w-full gap-2 font-bold text-base py-6 bg-zinc-800 text-zinc-300 border border-zinc-700"
+                className="w-full h-auto py-3.5 px-4 whitespace-normal text-center gap-2 font-bold text-sm sm:text-base bg-zinc-800 text-zinc-300 border border-zinc-700"
               >
-                <Loader2 className="size-5 animate-spin text-amber-400" />
-                Frenando ruleta en seco...
+                <Loader2 className="size-5 shrink-0 animate-spin text-amber-400" />
+                <span>Frenando ruleta en seco...</span>
               </Button>
             </div>
           ) : girosDisponibles > 0 ? (
             <div className="pt-1">
               <Button
                 variant="hero"
-                size="lg"
                 onClick={iniciarGiro}
-                className="w-full gap-2 shadow-[var(--shadow-fire)] font-bold text-base py-6 cursor-pointer"
+                className="w-full h-auto py-3.5 px-4 whitespace-normal text-center gap-2 shadow-[var(--shadow-fire)] font-bold text-sm sm:text-base leading-tight cursor-pointer"
               >
-                <Play className="size-5 fill-white" />
-                🎡 ¡GIRAR RULETA AHORA ({girosDisponibles} GIRO{girosDisponibles > 1 ? "S" : ""} DISPONIBLE{girosDisponibles > 1 ? "S" : ""})!
+                <Play className="size-5 shrink-0 fill-white" />
+                <span>🎡 ¡GIRAR RULETA AHORA ({girosDisponibles} {girosDisponibles > 1 ? "GIROS" : "GIRO"})!</span>
               </Button>
             </div>
           ) : (
@@ -561,50 +576,58 @@ export function RuletaModal({
                 </div>
               ) : mostrarPagoDirecto ? (
                 <div className="rounded-2xl border-2 border-emerald-500/50 bg-secondary/80 p-4 space-y-3 animate-in fade-in text-center">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-bold text-sm text-emerald-400 flex items-center gap-1.5">
-                      <CreditCard className="size-4" /> Compra de 1 Giro Express (₡1,000):
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-bold text-xs sm:text-sm text-emerald-400 flex items-center gap-1.5 text-left">
+                      <CreditCard className="size-4 shrink-0" />
+                      <span>
+                        1 Giro Express (<span className="whitespace-nowrap">₡1 000</span>)
+                      </span>
                     </h4>
                     <button
                       type="button"
                       onClick={() => setMostrarPagoDirecto(false)}
-                      className="text-xs text-muted-foreground hover:text-foreground"
+                      className="text-xs text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
                     >
                       Volver
                     </button>
                   </div>
-                  <p className="text-xs text-zinc-300">
-                    Transfiere <strong>₡1,000</strong> por SINPE Móvil al: <strong className="text-emerald-400">{telefonoSoporte}</strong>
+                  <p className="text-xs text-zinc-300 leading-relaxed">
+                    Transfiere <strong className="whitespace-nowrap text-white">₡1 000</strong> por SINPE Móvil al:
+                    <br />
+                    <strong className="text-sm font-mono tracking-wider text-emerald-400 select-all">
+                      {telefonoSoporte.replace(/-/g, "")}
+                    </strong>
                   </p>
                   <Button
                     variant="hero"
                     size="sm"
                     onClick={activarGiroRapido}
-                    className="w-full gap-2 font-bold cursor-pointer"
+                    className="w-full h-auto py-2.5 px-3 whitespace-normal text-center gap-2 font-bold cursor-pointer"
                   >
-                    <CheckCircle2 className="size-4" /> ¡Ya realicé mi SINPE, Habilitar mi Giro!
+                    <CheckCircle2 className="size-4 shrink-0" />
+                    <span>¡Ya realicé mi SINPE, Habilitar mi Giro!</span>
                   </Button>
                 </div>
               ) : (
                 <div className="grid gap-2">
                   <Button
                     variant="hero"
-                    size="lg"
                     onClick={() => setMostrarPagoDirecto(true)}
-                    className="w-full gap-2 shadow-[var(--shadow-fire)] font-bold text-sm py-5 cursor-pointer"
+                    className="w-full h-auto py-3 px-4 whitespace-normal text-center gap-2 shadow-[var(--shadow-fire)] font-bold text-xs sm:text-sm leading-tight cursor-pointer"
                   >
-                    <CreditCard className="size-4" /> 💳 Comprar 1 Tiro Rápido (₡1,000 SINPE / Tarjeta)
+                    <CreditCard className="size-4 shrink-0" />
+                    <span>Comprar 1 Tiro Rápido (₡1 000 SINPE / Tarjeta)</span>
                   </Button>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => setMostrarCanje(true)}
-                      className="gap-1.5 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 text-xs font-semibold"
+                      className="w-full h-auto py-2 px-3 whitespace-normal text-center gap-1.5 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 text-xs font-semibold cursor-pointer"
                     >
-                      <Ticket className="size-3.5" /> Canjear mis Tokens
+                      <Ticket className="size-3.5 shrink-0" /> Canjear mis Tokens
                     </Button>
 
                     <Button
@@ -612,7 +635,7 @@ export function RuletaModal({
                       variant="ghost"
                       size="sm"
                       onClick={activarDemo}
-                      className="text-xs text-zinc-400 hover:text-zinc-200"
+                      className="w-full h-auto py-2 px-3 whitespace-normal text-center text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                     >
                       🎮 Giro Demo de Prueba
                     </Button>

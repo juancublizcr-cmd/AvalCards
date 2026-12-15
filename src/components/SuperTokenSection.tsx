@@ -39,7 +39,7 @@ export function SuperTokenSection({ config }: { config: Config }) {
       <div className="relative z-10 text-center max-w-3xl mx-auto space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/60 bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-amber-500/20 px-4 py-1.5 text-xs font-black tracking-widest uppercase dark:text-amber-300 text-amber-800 shadow-md">
           <Crown className="size-4 text-amber-500 dark:text-amber-400 animate-pulse" />
-          <span>MODALIDAD VIP · BONOS CASH EN {moneda === "CRC" ? "COLONES" : "DÓLARES"}</span>
+          <span>MODALIDAD SUPERTOKEN · BONOS CASH EN {moneda === "CRC" ? "COLONES" : "DÓLARES"}</span>
         </div>
 
         <h2 className="font-display text-3xl sm:text-5xl tracking-wide uppercase text-foreground leading-tight">

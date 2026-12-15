@@ -33,7 +33,7 @@ export function JuegosExpressModal({
   open,
   onOpenChange,
   config,
-  telefonoSoporte = "86344772",
+  telefonoSoporte = "63842433",
 }: JuegosExpressModalProps) {
   const [juegoSeleccionado, setJuegoSeleccionado] = useState<"raspa" | "ruleta" | null>(null);
 

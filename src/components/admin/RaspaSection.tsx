@@ -38,6 +38,7 @@ import {
   type RaspaConfig,
   type Sorteo,
 } from "@/lib/admin-store";
+import { RuletaModal } from "@/components/RuletaModal";
 
 export const FRASES_CASI_GANA_SUGERIDAS = [
   { nombre: "¡Uff, por un pelo! Estuviste a punto", icono: "⚡", peso: 20, cat: "🔥 Suspenso" },
@@ -63,6 +64,7 @@ export function RaspaSection({
   const [tabActiva, setTabActiva] = useState<"raspa" | "ruleta">("raspa");
   const [guardando, setGuardando] = useState(false);
   const [guiaAbierta, setGuiaAbierta] = useState(false);
+  const [previewRuletaAbierta, setPreviewRuletaAbierta] = useState(false);
   const [mostrarSelectorFrases, setMostrarSelectorFrases] = useState(false);
 
   useEffect(() => {
@@ -193,16 +195,25 @@ export function RaspaSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto min-w-0">
             <Button
               type="button"
               variant="outline"
-              size="lg"
-              onClick={() => setGuiaAbierta(true)}
-              className="gap-2 border-2 border-emerald-500 bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 font-bold shadow-sm"
+              onClick={() => setPreviewRuletaAbierta(true)}
+              className="w-full sm:w-auto max-w-full h-auto py-2.5 px-4 whitespace-normal text-center gap-2 border-2 border-purple-500/60 bg-purple-500/15 text-purple-500 hover:bg-purple-500/25 font-bold shadow-sm cursor-pointer"
             >
-              <FileText className="size-5 text-emerald-500" />
-              📄 Guía de Probabilidades (PDF)
+              <Play className="size-4 shrink-0 fill-purple-500 text-purple-500" />
+              <span>Probar Ruleta (Solo Admin)</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setGuiaAbierta(true)}
+              className="w-full sm:w-auto max-w-full h-auto py-2.5 px-4 whitespace-normal text-center gap-2 border-2 border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 font-bold shadow-sm cursor-pointer"
+            >
+              <FileText className="size-4 shrink-0 text-emerald-500" />
+              <span>Guía de Probabilidades (PDF)</span>
             </Button>
 
             <div className="flex items-center gap-3 rounded-2xl border-2 border-amber-500/40 bg-secondary/60 px-4 py-2 shadow-xs">
@@ -698,6 +709,14 @@ export function RaspaSection({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Vista previa de Ruleta solo para Admin (sin activar al público) */}
+      <RuletaModal
+        open={previewRuletaAbierta}
+        onOpenChange={setPreviewRuletaAbierta}
+        config={{ ...raspa, activo: true }}
+        telefonoSoporte="63842433"
+      />
     </div>
   );
 }

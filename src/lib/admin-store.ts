@@ -525,7 +525,7 @@ export const CONFIG_DEFAULT: Config = {
   promoTitulo: "🔥 GRAN EVENTO PROMOCIONAL 2026 · ¡PRÓXIMAMENTE!",
   promoSubtitulo: "Estamos afinando los últimos detalles de la plataforma. ¡Escríbenos por WhatsApp para ser de los primeros en acceder a la Preventa Exclusiva y asegurar tus números!",
   promoBotonTexto: "📲 ¡NOTIFICARME POR WHATSAPP (PREVENTA EXCLUSIVA)!",
-  promoWhatsapp: "50686344772",
+  promoWhatsapp: "50663842433",
   referidosActivo: true,
   referidosDarTokensBono: false, // Por defecto nadie se gana tokens ya, configurable por switch en admin
   referidosPremioSiGana: "₡1 000 000",

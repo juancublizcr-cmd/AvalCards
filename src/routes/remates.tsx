@@ -59,7 +59,7 @@ export const Route = createFileRoute("/remates")({
   },
   head: () => ({
     meta: [
-      { title: "Sala de Remates VIP | Aval Community CR" },
+      { title: "Sala de Remates Oficial | Aval Community CR" },
       {
         name: "description",
         content:
@@ -191,7 +191,7 @@ function RematesPage() {
 
   // Formulario Nuevo
   const [nuevoTitulo, setNuevoTitulo] = useState("Toyota Hilux GR-Sport 2026 0KM");
-  const [nuevoSubtitulo, setNuevoSubtitulo] = useState("Adjudicado en Sorteo Oficial · Puesto a Remate VIP");
+  const [nuevoSubtitulo, setNuevoSubtitulo] = useState("Adjudicado en Sorteo Oficial · Puesto a Remate Oficial");
   const [nuevoPrecioSalida, setNuevoPrecioSalida] = useState(28000000);
   const [nuevoPrecioReserva, setNuevoPrecioReserva] = useState(33000000);
   const [nuevoIncremento, setNuevoIncremento] = useState(250000);
@@ -325,7 +325,7 @@ function RematesPage() {
   };
 
   const abrirWhatsappConcierge = () => {
-    const msg = `Hola Aval Community CR, estoy en la Sala de Remates VIP y me interesa obtener información o validar mi oferta para el vehículo: ${remate.titulo} (Oferta líder actual: ₡${mayorPuja.toLocaleString("es-CR")}).`;
+    const msg = `Hola Aval Community CR, estoy en la Sala de Remates Oficial y me interesa obtener información o validar mi oferta para el vehículo: ${remate.titulo} (Oferta líder actual: ₡${mayorPuja.toLocaleString("es-CR")}).`;
     window.open(`https://wa.me/50686344772?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
@@ -445,7 +445,7 @@ function RematesPage() {
     <div className="min-h-screen bg-[#080808] text-neutral-100 selection:bg-amber-500 selection:text-black">
       {/* Barra Top VIP */}
       <div className="border-b border-amber-500/20 bg-gradient-to-r from-amber-950/40 via-black to-amber-950/40 py-1 px-3 text-center text-[9px] sm:text-xs font-semibold uppercase tracking-widest text-amber-400 truncate">
-        ✨ SALA DE REMATES & SUBASTAS VIP · AVAL MOTORS COSTA RICA
+        ✨ SALA DE REMATES & SUBASTAS OFICIAL · AVAL MOTORS COSTA RICA
       </div>
 
       {/* Header Sticky Mobile-First */}
@@ -459,7 +459,7 @@ function RematesPage() {
                 AVAL <span className="text-amber-500">REMATES</span>
               </span>
               <span className="text-[8px] sm:text-[9px] tracking-widest text-neutral-400 uppercase leading-tight">
-                Subastas VIP
+                Subastas Oficiales
               </span>
             </div>
           </Link>
@@ -497,7 +497,7 @@ function RematesPage() {
               className="h-7 sm:h-8 px-2 sm:px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] sm:text-xs font-bold gap-1 shadow-sm shrink-0"
             >
               <MessageCircle className="size-3.5" />
-              <span>VIP</span>
+              <span>Oficial</span>
               <span className="hidden md:inline">WhatsApp</span>
             </Button>
           </div>
@@ -877,7 +877,7 @@ function RematesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-white">
               <Gavel className="size-5 text-amber-500" />
-              Ingresar Puja para el Remate VIP
+              Ingresar Puja para el Remate Oficial
             </DialogTitle>
             <DialogDescription className="text-neutral-400 text-xs">
               {remate.titulo}. Tu oferta entrará en vivo inmediatamente en el registro oficial.
@@ -1178,7 +1178,7 @@ function RematesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-white">
               <Plus className="size-5 text-amber-500" />
-              Publicar Nuevo Vehículo en Remate VIP
+              Publicar Nuevo Vehículo en Remate Oficial
             </DialogTitle>
             <DialogDescription className="text-neutral-400 text-xs">
               Ingresa los datos para lanzar una nueva subasta oficial en vivo.

@@ -186,7 +186,7 @@ function calcularPaquetes(sorteoActual: Sorteo): Paquete[] {
       { cantidad: 3, precio: baseTrio, popular: false, tag: "INICIAL" },
       { cantidad: 6, precio: baseTrio * 2, popular: true, tag: "EL MEJOR · MÁS VENDIDO" },
       { cantidad: 12, precio: baseTrio * 4, popular: false, tag: "MEJOR VALOR" },
-      { cantidad: 24, precio: baseTrio * 8, popular: false, tag: "CLUB VIP" },
+      { cantidad: 24, precio: baseTrio * 8, popular: false, tag: "MÁXIMO PACK" },
     ];
   }
 

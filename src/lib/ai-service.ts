@@ -123,7 +123,7 @@ export function obtenerRespuestaFallback(consulta: string, config: Config): stri
       `• 🎟️ **Paquete Básico (4 Tokens) · ₡4,000**: 4 oportunidades para asegurar tus números favoritos.\n` +
       `• 🔥 **Paquete Popular (8 Tokens) · ₡8,000**: ¡El favorito de la comunidad! Multiplica tus oportunidades x8 por solo ₡8 mil.\n` +
       `• ⚡ **Paquete Pro (12 Tokens) · ₡12,000**: Mayor probabilidad de ganar el sorteo mayor y más giros de regalo para premios express.\n` +
-      `• 👑 **Paquete VIP Ganador (24 Tokens) · ₡24,000**: ¡Máxima probabilidad! 24 combinaciones para asegurar tu premio soñado.\n\n` +
+      `• 👑 **Paquete Máximo Ganador (24 Tokens) · ₡24,000**: ¡Máxima probabilidad! 24 combinaciones para asegurar tu premio soñado.\n\n` +
       `*(En cada paquete puedes escribir tus propios números de 5 dígitos favoritos del 00000 al 99999 o generarlos al azar).*\n\n` +
       `🔥 *¡Mira! Todos los paquetes entran automáticamente a los **Viernes de Tanque Lleno** (₡50,000 de gasolina semanal). ¿Y ya sabes de los **SuperTokens**? Por solo ₡1,500 sumas **$6,000 USD en efectivo extra** si ganas el 1° lugar.*\n\n` +
       `¿Te gustaría apartar el Paquete Popular de 8 tokens o prefieres el de 12 para tener aún más oportunidades? [Elegir mi Paquete en Checkout](/checkout)`;
@@ -289,7 +289,7 @@ export function obtenerRespuestaFallback(consulta: string, config: Config): stri
     `🔥 **¡Mira todo lo que ganas al participar!**\n` +
     `• ⛽ **Viernes de Tanque Lleno**: ¡Te ganas gasolina todos los viernes (₡50,000 en combustible) con cualquier paquete que compres sin pagar nada extra!\n` +
     `• 👑 **¿Sabes de los SuperTokens?**: Por solo ₡1,500 extra optas por hasta **$10,000 USD en efectivo CASH** ($10k 1°, $6k 2°, $3k 3°) de una vez!\n` +
-    `• 🎟️ **Lotes de Tickets**: Desde 4 Tokens por ₡4,000 hasta Paquete VIP de 24 Tokens (₡24,000).\n` +
+    `• 🎟️ **Lotes de Tickets**: Desde 4 Tokens por ₡4,000 hasta Paquete Máximo de 24 Tokens (₡24,000).\n` +
     `• 💳 **6 Formas de Pago**: SINPE Móvil al **${telSinpe}**, Tarjetas Débito/Crédito TiloPay (aprobación automática en segundos), Apple Pay, Google Pay, PayPal y Cripto USDT.\n` +
     `• ⚖️ **Sorteo 100% Transparente**: Definido directamente con la **Lotería Nacional (JPS)** ante Notario Público.\n\n` +
     `¿Te gustaría que te ayude a apartar tus números de la suerte ahora mismo en el [Checkout de Compra](/checkout)?`;
@@ -488,7 +488,7 @@ export async function enviarMensajeIA(
 - 🎟️ Paquete Básico (4 Tokens) por ₡4,000 (₡1,000 por token).
 - 🔥 Paquete Popular (8 Tokens) por ₡8,000 (¡El más vendido y recomendado!).
 - ⚡ Paquete Pro (12 Tokens) por ₡12,000 (Alta probabilidad y más giros de regalo).
-- 👑 Paquete VIP Ganador (24 Tokens) por ₡24,000 (Máximas oportunidades).
+- 👑 Paquete Máximo Ganador (24 Tokens) por ₡24,000 (Máximas oportunidades).
 - Cada usuario puede escribir sus propios números de 5 dígitos (00000 al 99999) o pedirlos al azar.
 
 4. ¿QUÉ ES EL SUPERTOKEN?:
