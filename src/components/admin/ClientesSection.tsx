@@ -10,18 +10,21 @@ const POR_PAGINA = 8;
 
 export function ClientesSection({ clientes }: { clientes: Cliente[] }) {
   const [q, setQ] = useState("");
+  const [soloAprobados, setSoloAprobados] = useState(false);
   const [pagina, setPagina] = useState(1);
 
   const filtrados = useMemo(() => {
     const t = q.trim().toLowerCase();
-    if (!t) return clientes;
-    return clientes.filter(
-      (c) =>
+    return clientes.filter((c) => {
+      if (soloAprobados && (c.invertido || 0) <= 0) return false;
+      if (!t) return true;
+      return (
         c.nombre.toLowerCase().includes(t) ||
         c.email.toLowerCase().includes(t) ||
-        c.telefono.includes(t),
-    );
-  }, [clientes, q]);
+        c.telefono.includes(t)
+      );
+    });
+  }, [clientes, q, soloAprobados]);
 
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA));
   const actual = Math.min(pagina, paginas);
@@ -43,7 +46,18 @@ export function ClientesSection({ clientes }: { clientes: Cliente[] }) {
           <h2 className="font-semibold text-lg">Base de datos de clientes</h2>
           <p className="text-sm text-muted-foreground">{filtrados.length} persona(s) registradas</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant={soloAprobados ? "default" : "outline"}
+            size="sm"
+            onClick={() => {
+              setSoloAprobados((v) => !v);
+              setPagina(1);
+            }}
+            className="gap-1.5 cursor-pointer"
+          >
+            {soloAprobados ? "✓ Solo Aprobados" : "Filtrar Solo Aprobados"}
+          </Button>
           <Button variant="outline" size="sm" onClick={handleExportarExcel} className="gap-1.5 border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10">
             <FileSpreadsheet className="size-4 text-emerald-500" /> Exportar a Excel
           </Button>

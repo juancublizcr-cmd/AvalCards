@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
   CheckCircle2,
   Coins,
@@ -17,6 +17,7 @@ import {
   Square,
   Ticket,
   Trophy,
+  Users,
   X,
   Zap,
 } from "lucide-react";
@@ -43,11 +44,19 @@ import {
 } from "@/lib/giros-store";
 import { fetchOrdenesPorTelefono } from "@/lib/orders";
 
+export interface ParticipanteRuleta {
+  token: string;
+  nombre: string;
+  telefono: string;
+  ordenId: string;
+}
+
 interface RuletaModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   config?: RaspaConfig;
   telefonoSoporte?: string;
+  participantesDisponibles?: ParticipanteRuleta[];
 }
 
 export function RuletaModal({
@@ -55,6 +64,7 @@ export function RuletaModal({
   onOpenChange,
   config,
   telefonoSoporte = "63842433",
+  participantesDisponibles,
 }: RuletaModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const anguloRef = useRef<number>(0);
@@ -74,6 +84,31 @@ export function RuletaModal({
   const [mostrarPagoDirecto, setMostrarPagoDirecto] = useState(false);
   const [telefonoCanje, setTelefonoCanje] = useState("");
   const [validandoTelefono, setValidandoTelefono] = useState(false);
+
+  // Modo Sorteo con Clientes Aprobados (solo cuando se carga en Admin)
+  const [clientesCargados, setClientesCargados] = useState(false);
+  const [excluidosTokens, setExcluidosTokens] = useState<Set<string>>(new Set());
+  const [participanteTicker, setParticipanteTicker] = useState<ParticipanteRuleta | null>(null);
+  const [ganadorToken, setGanadorToken] = useState<ParticipanteRuleta | null>(null);
+
+  const poolActivo = useMemo(
+    () => (participantesDisponibles || []).filter((p) => !excluidosTokens.has(p.token)),
+    [participantesDisponibles, excluidosTokens],
+  );
+  const clientesUnicosCount = useMemo(
+    () => new Set(poolActivo.map((p) => p.telefono)).size,
+    [poolActivo],
+  );
+
+  useEffect(() => {
+    if (!clientesCargados || poolActivo.length === 0) return;
+    if (estado !== "girando" && estado !== "frenando") return;
+    const id = window.setInterval(() => {
+      const rand = poolActivo[Math.floor(Math.random() * poolActivo.length)];
+      setParticipanteTicker(rand);
+    }, 70);
+    return () => window.clearInterval(id);
+  }, [clientesCargados, poolActivo, estado]);
 
   const premios: PremioRuleta[] =
     config?.ruletaPremios && config.ruletaPremios.length > 0
@@ -327,6 +362,7 @@ export function RuletaModal({
     setTicketFolio(nuevoFolio);
     setEstado("girando");
     setPremioGanado(null);
+    setGanadorToken(null);
 
     const velocidadGiro = 0.28; // Rápida constante
 
@@ -392,6 +428,12 @@ export function RuletaModal({
         setEstado("resultado");
         setPremioGanado(premioElegido);
 
+        if (clientesCargados && poolActivo.length > 0) {
+          const elegido = poolActivo[Math.floor(Math.random() * poolActivo.length)];
+          setGanadorToken(elegido);
+          setParticipanteTicker(elegido);
+        }
+
         if (premioElegido.esGanador) {
           try {
             void confetti({
@@ -448,6 +490,69 @@ export function RuletaModal({
         </DialogHeader>
 
         <div className="space-y-4 pt-1 min-w-0">
+          {/* Selector opcional de Clientes Aprobados (solo visible en Admin cuando hay datos) */}
+          {participantesDisponibles && participantesDisponibles.length > 0 && (
+            <div className="rounded-xl border border-amber-500/30 bg-zinc-900/80 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              {clientesCargados ? (
+                <>
+                  <div className="flex items-center gap-2 text-emerald-400 font-bold">
+                    <Users className="size-4 shrink-0" />
+                    <span>
+                      {clientesUnicosCount} clientes aprobados · {poolActivo.length} tokens
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {excluidosTokens.size > 0 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setExcluidosTokens(new Set())}
+                        className="h-7 px-2 text-[11px] text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        Restaurar ({excluidosTokens.size})
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setClientesCargados(false);
+                        setGanadorToken(null);
+                        setParticipanteTicker(null);
+                      }}
+                      className="h-7 px-2.5 text-[11px] border-zinc-700 text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+                    >
+                      Quitar clientes
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="text-zinc-400 text-[11px]">
+                    Modo normal (solo prueba de premios)
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setClientesCargados(true);
+                      setEsModoDemo(true);
+                      toast.success("Clientes aprobados cargados", {
+                        description: `${clientesUnicosCount} clientes activos (${poolActivo.length} tokens aprobados).`,
+                      });
+                    }}
+                    className="h-7 px-2.5 text-[11px] gap-1.5 border-amber-500/50 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 font-bold cursor-pointer"
+                  >
+                    <Users className="size-3.5" /> Cargar Clientes Aprobados ({poolActivo.length} tokens)
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Contenedor de la Ruleta con Puntero */}
           <div className="relative mx-auto flex items-center justify-center size-[270px] sm:size-[330px]">
             <div className="absolute -top-1.5 z-20 flex flex-col items-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
@@ -463,10 +568,74 @@ export function RuletaModal({
             />
           </div>
 
+          {/* Tómbola en vivo del Token mientras gira (solo si se cargaron clientes aprobados) */}
+          {clientesCargados && (estado === "girando" || estado === "frenando") && participanteTicker && (
+            <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-center animate-pulse">
+              <div className="text-[10px] uppercase tracking-wider text-amber-300 font-bold">
+                Sorteando Token Oficial Aprobado...
+              </div>
+              <div className="font-mono text-base font-black text-white mt-0.5 truncate">
+                #{participanteTicker.token} · {participanteTicker.nombre}
+              </div>
+            </div>
+          )}
+
           {/* BOTONES INTERACTIVOS: GIRAR / DETENER / RESULTADO */}
           {estado === "resultado" && premioGanado ? (
             <div className="animate-in fade-in-50 zoom-in-95 duration-300 rounded-xl border border-zinc-800 bg-zinc-900/90 p-4 text-center space-y-3">
-              {premioGanado.esGanador ? (
+              {clientesCargados && ganadorToken ? (
+                <>
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 px-3 py-1 text-xs font-bold">
+                    <Trophy className="size-4" /> ¡RESULTADO DEL SORTEO!
+                  </div>
+                  <h3 className="font-display text-2xl text-white font-bold">
+                    {premioGanado.nombre}
+                  </h3>
+                  <div className="rounded-xl border-2 border-amber-500/60 bg-amber-500/10 p-3 space-y-1">
+                    <div className="text-[10px] uppercase tracking-wider text-amber-400 font-black">
+                      Token Ganador (Cliente Aprobado)
+                    </div>
+                    <div className="font-mono text-2xl font-black text-amber-300 tracking-widest">
+                      #{ganadorToken.token}
+                    </div>
+                    <div className="text-sm font-bold text-white">
+                      {ganadorToken.nombre}
+                    </div>
+                    <div className="text-xs text-zinc-400 font-mono">
+                      Tel: {ganadorToken.telefono} · Orden {ganadorToken.ordenId}
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setExcluidosTokens((prev) => new Set(prev).add(ganadorToken.token));
+                        toast.info(`Token #${ganadorToken.token} apartado para el siguiente giro.`);
+                        iniciarGiroReal();
+                      }}
+                      className="flex-1 h-auto py-2.5 px-3 whitespace-normal text-center gap-1.5 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 text-xs font-bold cursor-pointer"
+                    >
+                      <RotateCcw className="size-3.5 shrink-0" /> Apartar y Girar Otro
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="hero"
+                      size="sm"
+                      onClick={() => {
+                        const msg = encodeURIComponent(
+                          `¡Felicidades ${ganadorToken.nombre}! 🎉 Tu token oficial #${ganadorToken.token} (Orden ${ganadorToken.ordenId}) resultó ganador en la Ruleta de Aval Community CR: *${premioGanado.nombre}*.`,
+                        );
+                        window.open(`https://wa.me/506${ganadorToken.telefono.replace(/\D/g, "")}?text=${msg}`, "_blank");
+                      }}
+                      className="flex-1 h-auto py-2.5 px-3 whitespace-normal text-center gap-1.5 font-bold text-xs cursor-pointer"
+                    >
+                      <PartyPopper className="size-3.5 shrink-0" /> Avisar por WhatsApp
+                    </Button>
+                  </div>
+                </>
+              ) : premioGanado.esGanador ? (
                 <>
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 px-3 py-1 text-xs font-bold">
                     <Trophy className="size-4" /> ¡PREMIO GANADO EN LA RULETA!
@@ -481,9 +650,9 @@ export function RuletaModal({
                     variant="hero"
                     size="lg"
                     onClick={reclamarPremio}
-                    className="w-full gap-2 shadow-[var(--shadow-fire)] font-bold text-base cursor-pointer"
+                    className="w-full h-auto py-3 px-4 whitespace-normal text-center gap-2 shadow-[var(--shadow-fire)] font-bold text-sm sm:text-base cursor-pointer"
                   >
-                    <PartyPopper className="size-5" /> ¡Reclamar por WhatsApp!
+                    <PartyPopper className="size-5 shrink-0" /> ¡Reclamar por WhatsApp!
                   </Button>
                 </>
               ) : (
@@ -500,10 +669,13 @@ export function RuletaModal({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={iniciarGiro}
-                className="w-full gap-2 border-zinc-700 hover:bg-zinc-800 text-xs cursor-pointer font-bold"
+                onClick={clientesCargados ? iniciarGiroReal : iniciarGiro}
+                className="w-full h-auto py-2.5 px-3 whitespace-normal text-center gap-2 border-zinc-700 hover:bg-zinc-800 text-xs cursor-pointer font-bold"
               >
-                <RotateCcw className="size-3.5" /> Volver a Girar {girosDisponibles > 0 ? `(${girosDisponibles} restantes)` : "(₡1,000)"}
+                <RotateCcw className="size-3.5 shrink-0" />{" "}
+                {clientesCargados
+                  ? "Volver a Girar con Clientes Aprobados"
+                  : `Volver a Girar ${girosDisponibles > 0 ? `(${girosDisponibles} restantes)` : "(₡1 000)"}`}
               </Button>
             </div>
           ) : estado === "girando" ? (
@@ -526,6 +698,18 @@ export function RuletaModal({
               >
                 <Loader2 className="size-5 shrink-0 animate-spin text-amber-400" />
                 <span>Frenando ruleta en seco...</span>
+              </Button>
+            </div>
+          ) : clientesCargados && poolActivo.length > 0 ? (
+            <div className="pt-1">
+              <Button
+                type="button"
+                variant="hero"
+                onClick={iniciarGiroReal}
+                className="w-full h-auto py-3.5 px-4 whitespace-normal text-center gap-2 shadow-[var(--shadow-fire)] font-bold text-sm sm:text-base leading-tight cursor-pointer"
+              >
+                <Play className="size-5 shrink-0 fill-white" />
+                <span>🎡 ¡GIRAR CON CLIENTES APROBADOS ({poolActivo.length} TOKENS)!</span>
               </Button>
             </div>
           ) : girosDisponibles > 0 ? (

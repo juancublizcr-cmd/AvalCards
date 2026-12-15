@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Calculator,
   Download,
@@ -38,7 +38,8 @@ import {
   type RaspaConfig,
   type Sorteo,
 } from "@/lib/admin-store";
-import { RuletaModal } from "@/components/RuletaModal";
+import { RuletaModal, type ParticipanteRuleta } from "@/components/RuletaModal";
+import type { Orden } from "@/lib/orders";
 
 export const FRASES_CASI_GANA_SUGERIDAS = [
   { nombre: "¡Uff, por un pelo! Estuviste a punto", icono: "⚡", peso: 20, cat: "🔥 Suspenso" },
@@ -56,10 +57,28 @@ export const FRASES_CASI_GANA_SUGERIDAS = [
 export function RaspaSection({
   sorteo,
   setSorteo,
+  ordenes = [],
 }: {
   sorteo: Sorteo;
   setSorteo: (s: Sorteo) => void;
+  ordenes?: Orden[];
 }) {
+  const participantesAprobados = useMemo<ParticipanteRuleta[]>(() => {
+    const lista: ParticipanteRuleta[] = [];
+    for (const o of ordenes) {
+      if (o.estado !== "aprobada") continue;
+      const nums = Array.isArray(o.numeros) ? o.numeros : [];
+      for (const token of nums) {
+        lista.push({
+          token: String(token),
+          nombre: o.nombre || "Participante",
+          telefono: o.telefono || "",
+          ordenId: o.id,
+        });
+      }
+    }
+    return lista;
+  }, [ordenes]);
   const [borrador, setBorrador] = useState<Sorteo>(sorteo);
   const [tabActiva, setTabActiva] = useState<"raspa" | "ruleta">("raspa");
   const [guardando, setGuardando] = useState(false);
@@ -716,6 +735,7 @@ export function RaspaSection({
         onOpenChange={setPreviewRuletaAbierta}
         config={{ ...raspa, activo: true }}
         telefonoSoporte="63842433"
+        participantesDisponibles={participantesAprobados}
       />
     </div>
   );

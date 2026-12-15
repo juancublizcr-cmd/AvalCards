@@ -470,6 +470,7 @@ function Admin() {
                 <RaspaSection
                   sorteo={sorteo}
                   setSorteo={setSorteo}
+                  ordenes={ordenes}
                 />
               ) : null}
               {seccion === "inventario" ? (
